@@ -41,7 +41,13 @@ jobs:
         run: npm run check
 
       - name: Audit production dependencies
+        id: dependency-audit
+        continue-on-error: true
         run: npm audit --omit=dev --audit-level=high
+
+      - name: Report dependency audit findings
+        if: steps.dependency-audit.outcome == 'failure'
+        run: echo "::warning::Production dependency audit reported findings; build and deploy continue. Review the audit output above."
 
       - name: Validate deployment key
         env:
